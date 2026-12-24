@@ -38,7 +38,9 @@ On pull requests the step only warns: each match is an annotation on the file an
 
 The example pins the full commit of a reviewed release, so the code that reads your files changes only when you change that line. To take fixes as they are released instead, use `CyberNative-AI/dated-break-check@v1`; that tag moves to each later 1.x release.
 
-A date that has already taken effect keeps failing the weekly run for 30 days after it, as long as your files still use what it changed. For example, a repository still on `postgres:latest` after 19 November gets a red Monday build it did not have the week before. That is on purpose: the change has already reached that repository. Fix or pin the line the warning names, and the next run passes. Only "Hits this repository" fails a run; "May hit this repository" only warns.
+A date that has already taken effect keeps failing the weekly run for 30 days after it, as long as your files still use what it changed. For example, a repository still on `postgres:latest` after 19 November gets a red Monday build it did not have the week before. That is on purpose: the change has already reached that repository. Fix or pin the line the warning names, and the next run passes. After those 30 days the step stops reporting the date, even if nothing was fixed, so a green run can mean only that the date is old. A change that rolls out over several weeks is counted from its first day, so it can drop out while it is still under way. The [browser check](https://cybernative.ai/breakage-calendar/check/) lists every date your files still match, whatever its age: run it when you set this up, and again after any gap in the weekly runs. Only "Hits this repository" fails a run; "May hit this repository" only warns.
+
+In a public repository with no activity for 60 days, [GitHub turns scheduled workflows off](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). The Monday run then stops until you enable it again.
 
 ## What it checks, and where the dates come from
 
@@ -85,7 +87,7 @@ This check covers the tail between them: image tags that move under you (`postgr
 - It finds names as they are written in your files. An image tag, model name or runner label built at run time from a variable is not seen.
 - Some dates cannot show in a repository's files at all (a certificate's expiry, a service you only call from a dashboard). The calendar lists them; this step does not.
 - "May hit this repository" means the files use what the date affects and only some setups break; the linked page says which.
-- The matcher in `src/match.js` is a copy of the one the browser check at <https://cybernative.ai/breakage-calendar/check/> runs, so the two give the same answer for the same files.
+- The search in `src/match.js` is the one the browser check at <https://cybernative.ai/breakage-calendar/check/> runs, so the two find the same lines in the same files. That page lists every matching date; this step reports only dates from 30 days ago to `days` ahead.
 
 ## About
 
