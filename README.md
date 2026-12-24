@@ -48,7 +48,7 @@ The dates come from the [Breakage Calendar](https://cybernative.ai/breakage-cale
 
 For every calendar date that a repository's files can show, the calendar publishes a search: the image tags, model names, API paths, package names or runner labels that the change affects. The step runs those searches over your files on the runner. A file that uses the affected thing in a form the change breaks is "Hits this repository"; a file that uses it where only some setups break is "May hit this repository", and the linked page says which. Each Monday run reads the current calendar, so a date added this week reaches you with no change on your side.
 
-To try the same searches before adding anything, open the [browser check](https://cybernative.ai/breakage-calendar/check/) and pick a folder: it runs in your browser and uploads nothing.
+To try the same searches before adding anything, open the [browser check](https://cybernative.ai/breakage-calendar/check/) and choose your repository's top folder, the one that holds `.github`, so it can find the GitHub Actions dates. It runs in your browser and uploads nothing.
 
 On GitLab, the same check is a CI/CD component: [`cybernative-ai-llc/dated-break-check`](https://gitlab.com/cybernative-ai-llc/dated-break-check) in the GitLab CI/CD Catalog. It uses copies of this step's matcher and data, so it gives the same answer for the same files, and it reports in the merge request's Code Quality widget.
 
@@ -69,7 +69,7 @@ This check covers the tail between them: image tags that move under you (`postgr
 
 | Input | Default | What it does |
 |---|---|---|
-| `path` | `.` | Folder to read, inside the workspace. |
+| `path` | `.` | Folder to read, inside the workspace. If `actions/checkout` put the repository in a subfolder, name that subfolder: some GitHub Actions dates are looked for only in the `.github` folder directly inside `path`. |
 | `days` | `120` | Report dates up to this many days ahead. Dates that took effect in the last 30 days are reported too. |
 | `fail-within` | empty | Fail when a date that hits the repository is this many days away or fewer. `0` fails only once it is in effect. Empty: warn only. |
 | `data` | `live` | `live` reads the current calendar from cybernative.ai. `bundled` uses the copy in this version and makes no request. |
