@@ -42,6 +42,14 @@ A date that has already taken effect keeps failing the weekly run for 30 days af
 
 In a public repository with no activity for 60 days, [GitHub turns scheduled workflows off](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). The Monday run then stops until you enable it again.
 
+**OpenAI models that shut down on 14 January 2027:** a green run does not clear this date yet. The search finds `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` and their dated versions only when the name is in quotes, as in `model="gpt-4o"`. It misses `OPENAI_MODEL=gpt-4o` in a `.env` file, `model: gpt-4o` in YAML and SDK constants such as `ChatModelGPT4o`. Until we fix the search, also run this in the top folder of your repository:
+
+```
+grep -rniIE --exclude-dir=.git --exclude-dir=node_modules 'gpt[-_]?4[-_.]*(o|1|dot1)' .
+```
+
+It also lists comments and names with other dates, such as `gpt-4o-transcribe` (26 February). [OpenAI's table](https://developers.openai.com/api/docs/deprecations) gives the date for each name.
+
 ## What it checks, and where the dates come from
 
 The dates come from the [Breakage Calendar](https://cybernative.ai/breakage-calendar/): dated upstream changes that break running software, each with who is affected, how to check, its primary sources and our tested fix where we have one. Many of these changes arrive with no version bump in your repository: a tag like `latest` moves under you, a vendor removes an API or model on a date, a runner image changes.
